@@ -67,29 +67,30 @@ class ScriptStore:
         Order of work: sort, then filter on course_code (when it is not None), then skip
         *offset* batches and keep at most *limit*. Return deep copies.
         """
-        # TODO M1 (task K2): sorted(..., key=lambda b: b["created_at"], reverse=True); a list
-        # comprehension for the filter; slicing [offset: offset + limit]; copy.deepcopy(...) the result.
-        raise NotImplementedError("TODO M1: list_batches -- sort newest first, filter on course_code, slice offset/limit, return copies")
+        batches = sorted(self._batches, key=lambda batch: batch["created_at"], reverse=True)
+        if course_code is not None:
+            batches = [batch for batch in batches if batch["course_code"] == course_code]
+        return copy.deepcopy(batches[offset:offset + limit])
 
     def get_batch(self, batch_id: object) -> dict:
         """A copy of the batch with this id; NotFound otherwise."""
-        # TODO M1 (task K2): one line -- a deep copy of what self._find_batch(batch_id) returns.
-        raise NotImplementedError("TODO M1: get_batch -- a copy of the record self._find_batch returns")
+        return copy.deepcopy(self._find_batch(batch_id))
 
     def list_scripts(self, batch_id: object, *, limit: int = 10, offset: int = 0) -> list[dict]:
         """One page of the scripts of a batch, ordered by candidate_number (ascending)."""
-        # TODO M1 (task K2): find the batch, sort its "scripts" by candidate_number, slice, deep copy.
-        raise NotImplementedError("TODO M1: list_scripts -- find the batch, sort its scripts by candidate_number, slice, copy")
+        batch = self._find_batch(batch_id)
+        scripts = sorted(batch["scripts"], key=lambda script: script["candidate_number"])
+        return copy.deepcopy(scripts[offset:offset + limit])
 
     def custodian_of(self, batch_id: object) -> str:
         """The id of the current custodian of a batch (a plain string)."""
-        # TODO M1 (task K2): the "current_custodian_id" entry of the record self._find_batch returns.
-        raise NotImplementedError("TODO M1: custodian_of -- the current_custodian_id of the batch")
+        return self._find_batch(batch_id)["current_custodian_id"]
 
     def list_transfers(self, batch_id: object) -> list[dict]:
         """The custody history of a batch: all its transfers, OLDEST FIRST (requested_at ascending)."""
-        # TODO M1 (task K2): find the batch, sort its "transfers" by requested_at, return deep copies.
-        raise NotImplementedError("TODO M1: list_transfers -- the transfers of the batch, oldest first, copies")
+        batch = self._find_batch(batch_id)
+        transfers = sorted(batch["transfers"], key=lambda transfer: transfer["requested_at"])
+        return copy.deepcopy(transfers)
 
     # ------------------------------------------------------------------ M2: create a batch (task F1)
     def create_batch(self, details: dict, created_by: str) -> dict:

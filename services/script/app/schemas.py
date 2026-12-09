@@ -58,58 +58,49 @@ class CreateTransferSchema(BaseModel):
 # ------------------------------------------------------------------ responses (task K1)
 class ScriptSchema(BaseModel):
     """One script (paper) of a batch: components/schemas/ScriptSchema."""
-
-    # TODO M1 (task K1): declare id (UUID), batch_id (UUID), candidate_number (str).
-    # Until you do, this placeholder lets every stored field through, unchecked:
-    id: UUID = Field(default_factory=uuid.uuid4)
-    batch_id: UUID = Field(default_factory=uuid.uuid4)
-    candidate_number: str = Field(default="CN0000")
-    model_config = ConfigDict(extra="allow")
+    id: UUID
+    batch_id: UUID
+    candidate_number: str
 
 
 class BatchSchema(BaseModel):
     """The representation of a batch: components/schemas/BatchSchema."""
-
-    # TODO M1 (task K1): declare, in the order of the spec:
-    #   id (UUID), course_code (str), session_label (str), script_count (int),
-    #   created_by (UUID), current_custodian_id (UUID), created_at (datetime)
-    # NOTE: the stored batch also holds the lists "scripts" and "transfers". The spec does NOT show
-    # them in a batch, so they must NOT be declared here: that is how the model hides them.
-    model_config = ConfigDict(extra="allow")
+    id: UUID
+    course_code: str
+    session_label: str
+    script_count: int
+    created_by: UUID
+    current_custodian_id: UUID
+    created_at: datetime
 
 
 class TransferSchema(BaseModel):
     """One custody transfer: components/schemas/TransferSchema."""
-
-    # TODO M1 (task K1): declare id, batch_id, from_user_id, to_user_id (all UUID), status (TransferStatus),
-    # requested_at (datetime) and responded_at (datetime, OPTIONAL: `datetime | None = None`;
-    # it is absent while the transfer is pending).
-    model_config = ConfigDict(extra="allow")
+    id: UUID
+    batch_id: UUID
+    from_user_id: UUID
+    to_user_id: UUID
+    status: TransferStatus
+    requested_at: datetime
+    responded_at: datetime | None = None
 
 
 class CustodianSchema(BaseModel):
     """Answer of GET /v1/batches/{batch_id}/custodian: components/schemas/CustodianSchema."""
-
-    # TODO M1 (task K1): declare batch_id (UUID) and custodian_id (UUID).
-    model_config = ConfigDict(extra="allow")
+    batch_id: UUID
+    custodian_id: UUID
 
 
 class BatchesSchema(BaseModel):
     """Body of GET /v1/batches: an object with the list under "batches"."""
-
-    # TODO M1 (task K1): batches, a list of BatchSchema.
-    model_config = ConfigDict(extra="allow")
+    batches: list[BatchSchema]
 
 
 class ScriptsSchema(BaseModel):
     """Body of GET /v1/batches/{batch_id}/scripts."""
-
-    # TODO M1 (task K1): scripts, a list of ScriptSchema.
-    model_config = ConfigDict(extra="allow")
+    scripts: list[ScriptSchema]
 
 
 class TransfersSchema(BaseModel):
     """Body of GET /v1/batches/{batch_id}/transfers."""
-
-    # TODO M1 (task K1): transfers, a list of TransferSchema.
-    model_config = ConfigDict(extra="allow")
+    transfers: list[TransferSchema]
