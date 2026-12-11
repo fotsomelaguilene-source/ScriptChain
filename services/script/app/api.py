@@ -78,43 +78,40 @@ def ensure_valid_receiver(directory: UserDirectory, user_id: UUID) -> None:
 
 
 # ---------------------------------------------------------------------- M1: reads
-# TODO M1 (task K3): operation getBatches -- GET /v1/batches, success 200, response model BatchesSchema.
-#   decorator: @router.get("/v1/batches", status_code=..., response_model=BatchesSchema, response_model_exclude_none=True)
-#   parameters (no default first!): store: Store, user: AnyUser,
-#       course_code: Annotated[str | None, Query(pattern=COURSE_PATTERN-like)] = None,
-#       limit: Annotated[int, Query(ge=1, le=100)] = 10,  offset: Annotated[int, Query(ge=0)] = 0
-#   body: return {"batches": store.list_batches(course_code=..., limit=..., offset=...)}
-#   (the answer is an OBJECT with a list inside, not a bare list -- the spec says so)
-def list_batches():
-    raise NotImplementedError("TODO M1: list_batches -- write the decorator, the parameters and the body")
+@router.get("/v1/batches", status_code=status.HTTP_200_OK,
+            response_model=BatchesSchema, response_model_exclude_none=True)
+def list_batches(store: Store, user: AnyUser,
+                 course_code: Annotated[str | None, Query(pattern=r"^[A-Z]{3}[0-9]{3}$")] = None,
+                 limit: Annotated[int, Query(ge=1, le=100)] = 10,
+                 offset: Annotated[int, Query(ge=0)] = 0):
+    return {"batches": store.list_batches(course_code=course_code, limit=limit, offset=offset)}
 
 
 @router.get("/v1/batches/{batch_id}", status_code=status.HTTP_200_OK, response_model=BatchSchema,
             response_model_exclude_none=True)
 def get_batch(batch_id: UUID, store: Store, user: AnyUser):
     """getBatch: the batch with this id; 404 when there is none."""
-    # TODO M1 (task K3): the decorator and the parameters above are GIVEN (worked example).
-    # Write the body only: one line -- return what store.get_batch(batch_id) gives.
-    raise NotImplementedError("TODO M1: get_batch -- return store.get_batch(batch_id)")
+    return store.get_batch(batch_id)
 
 
-# TODO M1 (task K3): operation getScripts -- GET /v1/batches/{batch_id}/scripts, 200, response model ScriptsSchema.
-#   path value batch_id: UUID; query limit (1-100, default 10) and offset (>= 0, default 0); caller: any role.
-#   body: return {"scripts": store.list_scripts(batch_id, limit=limit, offset=offset)}
-def get_scripts():
-    raise NotImplementedError("TODO M1: get_scripts -- write the decorator, the parameters and the body")
+@router.get("/v1/batches/{batch_id}/scripts", status_code=status.HTTP_200_OK,
+            response_model=ScriptsSchema, response_model_exclude_none=True)
+def get_scripts(batch_id: UUID, store: Store, user: AnyUser,
+                limit: Annotated[int, Query(ge=1, le=100)] = 10,
+                offset: Annotated[int, Query(ge=0)] = 0):
+    return {"scripts": store.list_scripts(batch_id, limit=limit, offset=offset)}
 
 
-# TODO M1 (task K3): operation getTransfers -- GET /v1/batches/{batch_id}/transfers, 200, response model TransfersSchema.
-#   path value batch_id: UUID; caller: any role. body: return {"transfers": store.list_transfers(batch_id)}
-def get_transfers():
-    raise NotImplementedError("TODO M1: get_transfers -- write the decorator, the parameters and the body")
+@router.get("/v1/batches/{batch_id}/transfers", status_code=status.HTTP_200_OK,
+            response_model=TransfersSchema, response_model_exclude_none=True)
+def get_transfers(batch_id: UUID, store: Store, user: AnyUser):
+    return {"transfers": store.list_transfers(batch_id)}
 
 
-# TODO M1 (task K3): operation getCustodian -- GET /v1/batches/{batch_id}/custodian, 200, response model CustodianSchema.
-#   This is THE call the Mark service will make. body: return {"batch_id": batch_id, "custodian_id": store.custodian_of(batch_id)}
-def get_custodian():
-    raise NotImplementedError("TODO M1: get_custodian -- write the decorator, the parameters and the body")
+@router.get("/v1/batches/{batch_id}/custodian", status_code=status.HTTP_200_OK,
+            response_model=CustodianSchema, response_model_exclude_none=True)
+def get_custodian(batch_id: UUID, store: Store, user: AnyUser):
+    return {"batch_id": batch_id, "custodian_id": store.custodian_of(batch_id)}
 
 
 # ---------------------------------------------------------------------- M2: create a batch
